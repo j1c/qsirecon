@@ -10,7 +10,6 @@ derivatives/qsirecon-MRtrix3_fork-SS3T_act-None/logs/CITATION.tex
 derivatives/qsirecon-MRtrix3_fork-SS3T_act-None/sub-PNC
 derivatives/qsirecon-MRtrix3_fork-SS3T_act-None/sub-PNC/dwi
 derivatives/qsirecon-MRtrix3_fork-SS3T_act-None/sub-PNC/dwi/sub-PNC_acq-realistic_space-T1w_connectivity.mat
-derivatives/qsirecon-MRtrix3_fork-SS3T_act-None/sub-PNC/dwi/sub-PNC_acq-realistic_space-T1w_exemplarbundles.zip
 derivatives/qsirecon-MRtrix3_fork-SS3T_act-None/sub-PNC/dwi/sub-PNC_acq-realistic_space-T1w_model-dhollander_label-CSF_response.json
 derivatives/qsirecon-MRtrix3_fork-SS3T_act-None/sub-PNC/dwi/sub-PNC_acq-realistic_space-T1w_model-dhollander_label-CSF_response.txt
 derivatives/qsirecon-MRtrix3_fork-SS3T_act-None/sub-PNC/dwi/sub-PNC_acq-realistic_space-T1w_model-dhollander_label-GM_response.json

@@ -11,7 +11,6 @@ derivatives/qsirecon-MRtrix3_act-HSVS/sub-01
 derivatives/qsirecon-MRtrix3_act-HSVS/sub-01.html
 derivatives/qsirecon-MRtrix3_act-HSVS/sub-01/dwi
 derivatives/qsirecon-MRtrix3_act-HSVS/sub-01/dwi/sub-01_rec-downsampled_dir-AP_run-001_space-T1w_connectivity.mat
-derivatives/qsirecon-MRtrix3_act-HSVS/sub-01/dwi/sub-01_rec-downsampled_dir-AP_run-001_space-T1w_exemplarbundles.zip
 derivatives/qsirecon-MRtrix3_act-HSVS/sub-01/dwi/sub-01_rec-downsampled_dir-AP_run-001_space-T1w_model-dhollander_label-CSF_response.json
 derivatives/qsirecon-MRtrix3_act-HSVS/sub-01/dwi/sub-01_rec-downsampled_dir-AP_run-001_space-T1w_model-dhollander_label-CSF_response.txt
 derivatives/qsirecon-MRtrix3_act-HSVS/sub-01/dwi/sub-01_rec-downsampled_dir-AP_run-001_space-T1w_model-dhollander_label-GM_response.json

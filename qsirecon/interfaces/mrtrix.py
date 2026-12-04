@@ -23,7 +23,6 @@ from nipype.interfaces.base import (
     CommandLineInputSpec,
     File,
     InputMultiObject,
-    OutputMultiObject,
     SimpleInterface,
     TraitedSpec,
     isdefined,
@@ -874,7 +873,6 @@ class MRTrixAtlasGraphInputSpec(BuildConnectomeInputSpec):
 
 class MRTrixAtlasGraphOutputSpec(TraitedSpec):
     connectivity_matfile = File(exists=True)
-    exemplar_files = OutputMultiObject(File(exists=True))
     commands = File()
 
 
@@ -892,32 +890,19 @@ class MRTrixAtlasGraph(SimpleInterface):
         atlas_configs = ifargs.pop('atlas_configs')
         tracking_params = self.inputs.tracking_params
         del ifargs['in_parc']
-        using_weights = isdefined(ifargs['in_weights'])
-        c2t_args = {'input_tck_weights': ifargs['in_weights']} if using_weights else {}
-        c2t_args['nthreads'] = nthreads
-        c2t_args['quiet'] = False
         ifargs['quiet'] = False
-        ifargs['out_assignments'] = 'assignments.txt'
 
         # Make a workflow for each atlas and tracking parameter set
         workflow = pe.Workflow(name='mrtrix_atlasgraph')
         nodes = []
-        c2t_nodes = []
         num_nodes = len(tracking_params) * len(atlas_configs)
         merge_mats = pe.Node(niu.Merge(num_nodes), name='merge_mats')
-        merge_csvs = pe.Node(niu.Merge(num_nodes), name='merge_csvs')
-        merge_tcks = pe.Node(niu.Merge(num_nodes), name='merge_tcks')
-        merge_weights = pe.Node(niu.Merge(num_nodes), name='merge_weights')
-        merge_exemplars = pe.Node(niu.Merge(3), name='merge_exemplars')
-        compress_exemplars = pe.Node(CompressConnectome2Tck(), name='compress_exemplars')
         outputnode = pe.Node(
-            niu.IdentityInterface(fields=['matfiles', 'tckfiles', 'weights']),
+            niu.IdentityInterface(fields=['matfiles']),
             name='outputnode',
         )
         workflow.connect([
             (merge_mats, outputnode, [('out', 'matfiles')]),
-            (merge_tcks, outputnode, [('out', 'tckfiles')]),
-            (merge_weights, outputnode, [('out', 'weights')]),
         ])  # fmt:skip
 
         in_num = 1
@@ -940,38 +925,10 @@ class MRTrixAtlasGraph(SimpleInterface):
                         n_procs=nthreads,
                     )
                 )
-                c2t_nodes.append(
-                    pe.Node(
-                        Connectome2Tck(
-                            in_tck=node_args['in_file'],
-                            in_parc=atlas_config['dwi_resolution_mif'],
-                            output_files='single',
-                            **c2t_args,
-                        ),
-                        name=f'{atlas_name}_{measure_name}_c2t',
-                        n_procs=nthreads,
-                    )
-                )
                 workflow.connect([
-                    (nodes[-1], c2t_nodes[-1], [('out_assignments', 'in_assignments')]),
                     (nodes[-1], merge_mats, [('connectivity_matfile', f'in{in_num}')]),
-                    (nodes[-1], merge_csvs, [('out_file', f'in{in_num}')]),
-                    (c2t_nodes[-1], merge_tcks, [('exemplar_tck', f'in{in_num}')]),
                 ])  # fmt:skip
-                if using_weights:
-                    workflow.connect([
-                        (c2t_nodes[-1], merge_weights, [('exemplar_weights', f'in{in_num}')]),
-                    ])  # fmt:skip
                 in_num += 1
-
-        # Get the exemplar tcks and weights
-        workflow.connect([
-            (merge_tcks, merge_exemplars, [('out', 'in1')]),
-            (merge_weights, merge_exemplars, [('out', 'in2')]),
-            (merge_csvs, merge_exemplars, [('out', 'in3')]),
-            (merge_exemplars, compress_exemplars, [('out', 'files')]),
-            (compress_exemplars, outputnode, [('out_zip', 'exemplar_files')])
-        ])  # fmt:skip
 
         workflow.config['execution']['stop_on_first_crash'] = 'true'
         workflow.config['execution']['remove_unnecessary_outputs'] = 'false'
@@ -996,13 +953,6 @@ class MRTrixAtlasGraph(SimpleInterface):
         merged_connectivity_file = op.join(cwd, 'combined_connectivity.mat')
         _merge_conmats(merge_node.result.outputs.out, merged_connectivity_file)
         self._results['connectivity_matfile'] = merged_connectivity_file
-
-        # Get the list of exemplars (+ weights if they exist)
-        (compress_node,) = [
-            node for node in list(wf_result.nodes) if node.name.endswith('compress_exemplars')
-        ]
-        rt = compress_node.run()
-        self._results['exemplar_files'] = rt.outputs.out_zip
 
         return runtime
 

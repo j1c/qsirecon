@@ -842,17 +842,8 @@ def init_mrtrix_connectivity_wf(
             name=f'ds_{name}',
             run_without_submitting=True,
         )
-        ds_exemplars = pe.Node(
-            DerivativesDataSink(
-                dismiss_entities=('desc',),
-                suffix='exemplarbundles',
-            ),
-            name='ds_exemplars',
-            run_without_submitting=True,
-        )
         workflow.connect([
             (calc_connectivity, ds_connectivity, [('connectivity_matfile', 'in_file')]),
-            (calc_connectivity, ds_exemplars, [('exemplar_files', 'in_file')]),
         ])  # fmt:skip
 
     return clean_datasinks(workflow, qsirecon_suffix)
